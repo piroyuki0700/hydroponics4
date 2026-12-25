@@ -274,8 +274,11 @@ class HydroManager:
 
         # --- 💨 エアレーションの判定 ---
         if self.schedule.get('minute_start') <= now.minute < self.schedule.get('minute_stop'):
-            self.logger.info("Current time is within active window. Turning ON aeration.")
-            self.device.aeration.on()
+            if mode == "Night":
+                self.logger.info("Night mode: Skipping aeration ON.")
+            else:
+                self.logger.info("Current time is within active window. Turning ON aeration.")
+                self.device.aeration.on()
             # ポンプの間間欠運転も即座にスタート
             self._start_intermittent_pump(mode)
         else:
@@ -490,8 +493,11 @@ class HydroManager:
             self.fertilized_today = False
 
         # --- 💨 エアレーション（ブクブク）の開始 ---
-        self.logger.info("Turning ON aeration for active window.")
-        self.device.aeration.on()
+        if mode == "Night":
+            self.logger.info("Night mode: Skipping aeration ON.")
+        else:
+            self.logger.info("Turning ON aeration for active window.")
+            self.device.aeration.on()
 
         # 1. 最新のセンサー読み込み
         self.logger.info("Hourly auto-report: Measuring sensors...")
